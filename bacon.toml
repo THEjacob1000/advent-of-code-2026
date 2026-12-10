@@ -5,7 +5,67 @@
 # You can also check bacon's own bacon.toml file
 #  as an example: https://github.com/Canop/bacon/blob/main/bacon.toml
 
-default_job = "check"
+default_job = "day01"
+
+[jobs.day01]
+command = ["cargo", "test", "--bin", "day01", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day02]
+command = ["cargo", "test", "--bin", "day02", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day03]
+command = ["cargo", "test", "--bin", "day03", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day04]
+command = ["cargo", "test", "--bin", "day04", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day05]
+command = ["cargo", "test", "--bin", "day05", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day06]
+command = ["cargo", "test", "--bin", "day06", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day07]
+command = ["cargo", "test", "--bin", "day07", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day08]
+command = ["cargo", "test", "--bin", "day08", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day09]
+command = ["cargo", "test", "--bin", "day09", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day10]
+command = ["cargo", "test", "--bin", "day10", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day11]
+command = ["cargo", "test", "--bin", "day11", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
+
+[jobs.day12]
+command = ["cargo", "test", "--bin", "day12", "--", "--nocapture"]
+need_stdout = true
+watch = ["src", "inputs"]
 
 [jobs.check]
 command     = [ "cargo", "check", "--color", "always" ]
