@@ -1,0 +1,98 @@
+extend = [
+  { path = "./build/common-tasks.toml" },
+  { path = "./build/ci-tasks.toml" },
+  { path = "./build/watch-tasks.toml", optional = true },
+]
+
+[env]
+# Cargo commands go through mbx (installed by mise). cargo-make drops mise's
+# cargo wrapper from PATH, so tasks call ${CARGO_CMD} directly.
+# Without mbx: CARGO_CMD=cargo cargo make <task>
+CARGO_CMD = { value = "mbx", condition = { env_not_set = [ "CARGO_CMD" ] } }
+
+ROOT = "${CARGO_MAKE_WORKSPACE_WORKING_DIRECTORY}"
+
+# Identifies the first argument passed after `cargo` as, or inplace of `build`.
+# ie: `cargo build <...zyx...>` vs. `cargo zigbuild <...xyz...>`
+BUILD_ARG = "build"
+# env.BUILD_ARG = "zigbuild"
+
+## START Full sweeps/aliases
+[tasks.b]
+run_task = { name = [ "build" ], parallel = false }
+
+[tasks.br]
+env.PROFILE = "release"
+run_task    = { name = [ "build_release" ], parallel = false }
+
+[tasks.ba]
+workspace = false
+run_task  = { name = [ "build_workspace", "build_release_workspace" ], parallel = false }
+
+[tasks.a]
+workspace = false
+run_task  = { name = [ "build_workspace", "test_all", "build_release_workspace" ], parallel = false }
+
+[tasks.A]
+workspace   = false
+description = "Full verification sweep for the repository."
+run_task    = { name = [ "format", "check", "clippy", "a" ], parallel = false }
+
+[tasks.ci]
+description = "Non-mutating CI verification and release build."
+workspace = false
+run_task = { name = [
+  "ci-format",
+  "ci-check",
+  "ci-clippy",
+  "ci-test",
+  "ci-build-release",
+  "ci-doc",
+], parallel = false }
+
+[tasks.r]
+run_task = { name = [ "run" ], parallel = false }
+[tasks.rr]
+env.PROFILE = "release"
+run_task    = { name = [ "run_release" ], parallel = false }
+
+[tasks.bw]
+workspace = false
+run_task  = { name = [ "build_workspace" ], parallel = false }
+
+[tasks.brw]
+workspace   = false
+env.PROFILE = "release"
+run_task    = { name = [ "build_release_workspace" ], parallel = false }
+
+[tasks.t]
+run_task = { name = [ "test" ], parallel = false }
+
+[tasks.ta]
+workspace = false
+run_task  = { name = [ "test_all" ], parallel = false }
+
+[tasks.tnc]
+run_task = { name = [ "test_no_capture" ], parallel = false }
+
+[tasks.tanc]
+workspace = false
+run_task  = { name = [ "test_all_no_capture" ], parallel = false }
+
+[tasks.f]
+workspace = false
+run_task  = { name = [ "format" ], parallel = false }
+
+[tasks.c]
+run_task = { name = [ "check" ], parallel = false }
+
+[tasks.cp]
+run_task = { name = [ "clippy" ], parallel = false }
+
+[tasks.cl]
+run_task = { name = [ "clean" ], parallel = false }
+
+[tasks.reset]
+run_task = { name = [ "clean", "a" ], parallel = false }
+
+## END Full sweeps/aliases

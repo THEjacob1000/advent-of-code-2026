@@ -1,0 +1,137 @@
+[env]
+CARGO_MAKE_EXTEND_WORKSPACE_MAKEFILE = true
+CARGO_MAKE_TIME_SUMMARY              = true
+BREAKER                              = "----------------------------------------"
+
+# ROOT = "${CARGO_MAKE_WORKSPACE_WORKING_DIRECTORY}"
+ROOT = "."
+
+# START Core bare. min
+[tasks.format]
+workspace = false
+# ENSURES that we have nightly available for formatting
+# This is a weird caveat/bug with how cargo-make passes args to forked child procs preventing us from using 
+# the shorthand `cargo +nightly ...`.
+#
+# fmt commands docs:
+#   https://rust-lang.github.io/rustup/overrides.html
+# cargo-make#envs (global) docs:
+#   https://github.com/sagiegurari/cargo-make#global
+env.RUSTUP_TOOLCHAIN = "nightly"
+command              = "${CARGO_CMD}"
+args                 = [ "fmt", "--all", "--", "--emit=files" ]
+dependencies         = [ "_taplo_format", "_rumdl_format" ]
+
+[tasks.clean]
+command = "${CARGO_CMD}"
+args    = [ "clean" ]
+
+[tasks.build]
+command      = "${CARGO_CMD}"
+args         = [ "${BUILD_ARG}", "${@}" ]
+dependencies = [ "format" ]
+
+[tasks.build_release]
+command      = "${CARGO_CMD}"
+args         = [ "${BUILD_ARG}", "--release", "${@}" ]
+dependencies = [ "format" ]
+
+[tasks.docs]
+command = "${CARGO_CMD}"
+args    = [ "doc", "--no-deps", "${@}" ]
+
+[tasks.check]
+command = "${CARGO_CMD}"
+args    = [ "check", "--all-targets", "--color", "always", "${@}" ]
+
+[tasks.clippy]
+command = "${CARGO_CMD}"
+args = [
+  "clippy",
+  "--all-targets",
+  "--color",
+  "always",
+  "--",
+  "-W",
+  "clippy::pedantic",
+]
+
+[tasks._rumdl_format]
+private = true
+command = "rumdl"
+args    = [ "fmt", "README.md" ]
+
+# END Core bare. min
+
+# START Tests
+[tasks.test]
+command = "${CARGO_CMD}"
+args    = [ "test", "${@}" ]
+
+[tasks.test_all]
+workspace = false
+command   = "${CARGO_CMD}"
+args      = [ "test", "--all", "${@}" ]
+
+[tasks.test_no_capture]
+command = "${CARGO_CMD}"
+args    = [ "test", "${@}", "--", "--nocapture" ]
+
+[tasks.test_all_no_capture]
+workspace = false
+command   = "${CARGO_CMD}"
+args      = [ "test", "--all", "${@}", "--", "--nocapture" ]
+# END Tests
+
+# START Function outputs
+[tasks.run]
+command = "${CARGO_CMD}"
+# We also capture anything after the main command
+args         = [ "run", "${@}" ]
+dependencies = [ "build_workspace" ]
+
+[tasks.run_release]
+command      = "${CARGO_CMD}"
+args         = [ "run", "--release", "${@}" ]
+dependencies = [ "build_release_workspace" ]
+
+# END Function outputs
+
+# START Workspaces
+[tasks.build_workspace]
+workspace    = false
+command      = "${CARGO_CMD}"
+args         = [ "${BUILD_ARG}", "--workspace", "${@}" ]
+dependencies = [ "format" ]
+
+[tasks.build_release_workspace]
+workspace    = false
+command      = "${CARGO_CMD}"
+args         = [ "${BUILD_ARG}", "--release", "--workspace", "${@}" ]
+dependencies = [ "format" ]
+
+[tasks.test_workspace]
+workspace = false
+command   = "${CARGO_CMD}"
+args      = [ "test", "--workspace", "${@}" ]
+# END Workspaces
+
+## START Misc tasks
+
+# START Taplo (TOML Formmater) tasks
+[tasks.taplo_lint]
+command = "taplo"
+args    = [ "lint" ]
+
+[tasks._taplo_format]
+private = true
+command = "taplo"
+args    = [ "format" ]
+
+[tasks._taplo_format_force]
+private = true
+command = "taplo"
+args    = [ "format", "--force" ]
+# END Taplo (TOML Formmater) tasks
+
+## END Misc tasks

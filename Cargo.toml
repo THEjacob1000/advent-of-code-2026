@@ -1,0 +1,132 @@
+#:schema https://raw.githubusercontent.com/rust-lang/cargo/refs/heads/master/crates/cargo-util-schemas/manifest.schema.json
+# Cranelift is nightly-only (needs the rustc-codegen-cranelift-preview component).
+# Add "profile-rustflags" here to use `rustflags` in the profiles below.
+cargo-features = [ "codegen-backend" ]
+
+[package]
+name        = "advent-of-code-2026"
+version     = "0.1.0"
+authors     = [ "Jacob Sanderson <jacob@jacobdevelops.com>" ]
+edition     = "2024"
+description = "Advent of Code 2026 solutions"
+# license = "MIT"
+license-file = "LICENSE"
+readme       = "README.md"
+# For running the main server as a watch, call
+# cargo watch -q -c -w src/ -x run
+
+######################################################################################################################################################
+######################################################################################################################################################
+
+[features]
+default = [ "macros" ]
+macros  = [  ]
+# debug   = [  ]
+
+######################################################################################################################################################
+######################################################################################################################################################
+
+
+[dependencies]
+# eyre = "*"
+# dotenvy = "*"
+# futures = "*"
+#
+clap = { version = "*", features = [ "derive" ] } # Optionall: "env"
+anstyle = "*"
+
+# Base dependencies/Commons
+# reqwest = { version = "*", features = ["cookies", "json", "multipart", "stream"] }
+# uuid = { version = "*", features = ["v4"] }
+# serde = { version = "*", features = ["derive"] }
+# serde_json = "*"
+thiserror = "*"
+# tokio = { version = "*", features = ["full", "tracing"] }
+
+# Logging and tracing
+tracing = "*"
+tracing-subscriber = { version = "*", features = [
+    "ansi",
+    "chrono",
+    "env-filter",
+    "serde",
+    "std",
+] }
+
+
+# Extra stuff
+# tokio-util = { version = "*", features = ["codec"] }
+# toml = "*"
+# dirs = "*" # Useful to get XDG spec dirs
+
+# Utilities
+# async-trait = "*"
+# static-toml = "*"
+# walkdir = "*"
+# chrono = "*"
+# itertools = "*"
+
+
+[dev-dependencies]
+criterion = "0.8.2"
+
+[[bench]]
+name    = "example"
+path    = "perf/example.rs"
+harness = false
+
+######################################################################################################################################################
+######################################################################################################################################################
+
+
+## See `./.cargo_options.toml` for options & brief details & directions
+
+[profile.dev]
+opt-level        = 1
+codegen-units    = 256
+incremental      = true
+codegen-backend  = "cranelift"
+debug            = "line-tables-only"
+debug-assertions = true
+overflow-checks  = true
+strip            = "none"             # true | false | "none" | "symbols" | "debuginfo" ## Leave off @ w. THIS IS NOT OBFUSCATION.
+panic            = "abort"            # "unwind" | "abort"
+lto              = "off"              # "false" | "off" | "thin" | "fat"
+trim-paths       = "none"             # "none" | "object" | "all" -- keep local paths while developing
+# rustflags        = ["-Zthreads=16"]
+# tune-cpu         = "native"
+
+######################################################################################################################################################
+
+[profile.release]
+opt-level        = 3
+codegen-units    = 1
+incremental      = false
+debug            = "none"
+debug-assertions = false
+overflow-checks  = false     # debatable
+strip            = "symbols" # true | false | "none" | "symbols" | "debuginfo" ## Leave off @ w. THIS IS NOT OBFUSCATION.
+panic            = "unwind"
+lto              = "off"     # true | false | "off" | "thin" | "fat"
+trim-paths       = "object"                    # "none" | "object" | "all" -- sanitize paths in shipped binaries
+# rustflags        = ["-Zthreads=16"]
+# tune-cpu         = "native"
+
+
+[profile.dev.package."*"]
+opt-level       = 3
+codegen-backend = "llvm"
+######################################################################################################################################################
+######################################################################################################################################################
+
+# Lint levels / priorities/priority
+# 0 = forbid
+# 1 = deny
+# 2 = warn
+# 3 = allow
+[lints.rust]
+unsafe_code = { level = "forbid", priority = 0 }
+# unsafe_code = "forbid"
+
+[lints.clippy]
+enum_glob_use = { level = "warn", priority = 2 }

@@ -1,0 +1,18 @@
+#:schema https://raw.githubusercontent.com/jdx/mise/refs/heads/main/schema/mise.json
+[tools]
+"cargo:cargo-make"                      = "latest" # Makefile.toml task runner.
+"cargo:taplo-cli"                       = "latest" # TOML linting and formatting tasks.
+"cargo:bacon"                           = "latest" # Interactive jobs from bacon.toml.
+"cargo-deny"                            = "latest" # Dependency policy checks.
+"aqua:nextest-rs/nextest/cargo-nextest" = "latest" # Rust test runner.
+"mr-boxington"                          = "latest" # Cargo build cache and wrapper.
+"cargo:cargo-watch"                     = "latest" # Build watch tasks.
+"cargo:rumdl"                           = "latest" # Markdown linting and formatting.
+
+[settings]
+minimum_release_age         = "24h"
+cargo.binstall              = true
+cargo.binstall_quickinstall = true
+
+[wrappers]
+cargo = { command = "mbx", env = { MBX_CARGO_SHIM_MODE = "1" } }
